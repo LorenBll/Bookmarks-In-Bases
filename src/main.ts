@@ -6,7 +6,7 @@ import { registerBookmarkFormulas } from "./formulas";
  *
  * Exposes:
  *
- *     file.bookmarks -> list of bookmark objects (final segment)
+ *     file.bookmarks() -> list of bookmark objects (final segment)
  *     file.hasBookmarks() -> boolean
  *     bookmark.path() -> full escaped path (groups + bookmark, "/" without spaces, "/" inside title escaped as "//")
  *     bookmark.folder() -> immediate parent folder (escaped) or null if none

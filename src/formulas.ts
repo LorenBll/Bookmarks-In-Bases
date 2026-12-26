@@ -7,7 +7,7 @@ import type { BasesInstanceFunc, BasesRegistry } from "./types";
 /**
  * Register Bases formula functions.
  *
- * Primary: file.bookmarks -> List<BookmarkValue> (instance func on FileValue)
+ * Primary: file.bookmarks() -> List<BookmarkValue> (instance func on FileValue)
  * Bookmark ops: bookmark.path() / bookmark.fullPath(), bookmark.folder() / bookmark.parent(), bookmark.position()
  */
 export function registerBookmarkFormulas(plugin: unknown, app: App): void {
@@ -19,7 +19,7 @@ export function registerBookmarkFormulas(plugin: unknown, app: App): void {
 
 	const highlighter = new BookmarkViewHighlighter(app);
 
-	// --- file.bookmarks -> List<BookmarkValue> (final segment display) ---
+	// --- file.bookmarks() -> List<BookmarkValue> (final segment display) ---
 	try {
 		register(FileValue, {
 			name: "bookmarks",

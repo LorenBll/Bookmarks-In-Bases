@@ -23,21 +23,21 @@ User documentation: [README.md](README.md). Repository rules for contributors an
 
 ## Features
 
-- `file.bookmarks` exposes the bookmarks of the current Bases row as a list of values of type `bookmark`.
+- `file.bookmarks()` exposes the bookmarks of the current Bases row as a list of values of type `bookmark`.
   - Why: Bases has no native way to filter, group or display rows by bookmark membership. This list makes bookmark-based views possible, with per-bookmark operations on top.
-  - How: use `file.bookmarks` in a Bases formula property. It is registered as an instance function on `FileValue` whose `self` parameter is not optional, so it is read as a property without parentheses: `file.bookmarks`. The list follows Bookmarks-panel order and is deduplicated by escaped path; each element displays only its own segment (the bookmark title, or the file name when the bookmark has no title), so a bookmark for `Projects/Obsidian/Bases` displays as `Bases`. A file bookmarked in several groups yields one element per bookmark, in the order they appear in the Bookmarks panel.
+  - How: use `file.bookmarks()` in a Bases formula property. It is registered as an instance function on `FileValue`, so it is called with parentheses. The list follows Bookmarks-panel order and is deduplicated by escaped path; each element displays only its own segment (the bookmark title, or the file name when the bookmark has no title), so a bookmark for `Projects/Obsidian/Bases` displays as `Bases`. A file bookmarked in several groups yields one element per bookmark, in the order they appear in the Bookmarks panel.
 - Each element is a `Value` of type `bookmark`, which can be isolated and queried on its own.
   - Why: per-bookmark filtering, grouping and display need access to a single bookmark rather than the whole list.
-  - How: use list operations, for example `file.bookmarks[0]` or `file.bookmarks.map(value.folder())`, then call bookmark methods on the isolated value.
+  - How: use list operations, for example `file.bookmarks()[0]` or `file.bookmarks().map(value.folder())`, then call bookmark methods on the isolated value.
 - `bookmark.path()`, `bookmark.fullPath()` and `bookmark.full_path()` return the full escaped path of the bookmark.
   - Why: display or filter on the complete location of a bookmark inside the bookmark tree.
-  - How: `file.bookmarks.map(value.path())` or `file.bookmarks[0].path()`. The group titles and the bookmark's own title are joined with `/`; a `/` inside a title is escaped as `//`. A bookmark titled `Bases` inside the group `Obsidian` inside the group `Projects` returns `Projects/Obsidian/Bases`. The three names are aliases and behave identically. A receiver that is not a `bookmark` returns the empty string.
+  - How: `file.bookmarks().map(value.path())` or `file.bookmarks()[0].path()`. The group titles and the bookmark's own title are joined with `/`; a `/` inside a title is escaped as `//`. A bookmark titled `Bases` inside the group `Obsidian` inside the group `Projects` returns `Projects/Obsidian/Bases`. The three names are aliases and behave identically. A receiver that is not a `bookmark` returns the empty string.
 - `bookmark.folder()`, `bookmark.parent()` and `bookmark.parentFolder()` return the immediate parent segment of the bookmark, or `null` when the bookmark lies outside every group.
   - Why: group or filter by the immediate container without parsing the full path.
-  - How: `file.bookmarks.map(value.folder())`. The parent title is escaped in the same way as a path segment. Coerce the result with `value.folder() ?? ""` when a string is required. A receiver that is not a `bookmark` returns `null`. The three names are aliases and behave identically.
+  - How: `file.bookmarks().map(value.folder())`. The parent title is escaped in the same way as a path segment. Coerce the result with `value.folder() ?? ""` when a string is required. A receiver that is not a `bookmark` returns `null`. The three names are aliases and behave identically.
 - `bookmark.position()` returns the zero-based position of the bookmark in the Bookmarks list.
   - Why: sort Bases rows by the order in which bookmarks appear in the Bookmarks panel, ascending or descending.
-  - How: use a numeric formula such as `file.bookmarks[0].position()` as a property and sort by it in Bases. Because `file.bookmarks` follows Bookmarks-panel order, index `0` is the first bookmark for the row. Positions follow the depth-first display order of the Bookmarks tree: every bookmark entry occupies a position, including non-file bookmarks, while group containers do not. A receiver that is not a `bookmark` returns `null`.
+  - How: use a numeric formula such as `file.bookmarks()[0].position()` as a property and sort by it in Bases. Because `file.bookmarks()` follows Bookmarks-panel order, index `0` is the first bookmark for the row. Positions follow the depth-first display order of the Bookmarks tree: every bookmark entry occupies a position, including non-file bookmarks, while group containers do not. A receiver that is not a `bookmark` returns `null`.
 - `file.hasBookmarks()` returns a boolean that states whether the current file has at least one bookmark.
   - Why: filter a view down to bookmarked files without materialising and testing the list.
   - How: `file.hasBookmarks()` in a formula property or in a Bases filter. It returns `false` when the row's file cannot be resolved or when the Bookmarks core plugin is unavailable.
@@ -127,21 +127,21 @@ No configuration files, environment variables or credentials are required. The p
 Examples:
 
 ```
-file.bookmarks
+file.bookmarks()
 file.hasBookmarks()
-file.bookmarks.map(value.path())
-file.bookmarks.map(value.folder())
-file.bookmarks[0].path()
-file.bookmarks[0].folder()
-file.bookmarks[0].position()
-file.bookmarks.map(value.path()).contains("Projects/Obsidian/Bases")
+file.bookmarks().map(value.path())
+file.bookmarks().map(value.folder())
+file.bookmarks()[0].path()
+file.bookmarks()[0].folder()
+file.bookmarks()[0].position()
+file.bookmarks().map(value.path()).contains("Projects/Obsidian/Bases")
 ```
 
-To sort rows by the order in which their bookmarks appear in the Bookmarks panel, define a formula property such as `file.bookmarks[0].position()` and sort by that formula property ascending or descending. Bases compares the result numerically.
+To sort rows by the order in which their bookmarks appear in the Bookmarks panel, define a formula property such as `file.bookmarks()[0].position()` and sort by that formula property ascending or descending. Bases compares the result numerically.
 
 Behaviour:
 
-- `file.bookmarks` returns an empty list when the row's file cannot be resolved, when the Bookmarks core plugin is unavailable, or when the file has no file-type bookmarks. Otherwise it returns the bookmarks of that file in Bookmarks-panel order, deduplicated by escaped path.
+- `file.bookmarks()` returns an empty list when the row's file cannot be resolved, when the Bookmarks core plugin is unavailable, or when the file has no file-type bookmarks. Otherwise it returns the bookmarks of that file in Bookmarks-panel order, deduplicated by escaped path.
 - `file.hasBookmarks()` returns `true` when the file has at least one bookmark and `false` otherwise.
 - `bookmark.path()`, `bookmark.fullPath()` and `bookmark.full_path()` return the full escaped path, including the bookmark's own title.
 - `bookmark.folder()`, `bookmark.parent()` and `bookmark.parentFolder()` return the immediate parent segment, or `null` when the bookmark is not inside a group.
@@ -162,7 +162,7 @@ The plugin has no `run.bat` or `run.sh`. Loading it into Obsidian is the equival
 2. Copy `main.js`, `manifest.json` and `styles.css` into `<Vault>/.obsidian/plugins/bookmarks-in-bases/`. Create the folder if it does not exist; its name must equal the plugin `id` from `manifest.json`.
 3. Reload Obsidian, or disable and re-enable **Bookmarks-In-Bases** in **Settings → Community plugins**.
 4. On first use, enable the **Bookmarks** and **Bases** core plugins in **Settings → Core plugins**.
-5. Open a Bases view and add a formula property that uses `file.bookmarks`.
+5. Open a Bases view and add a formula property that uses `file.bookmarks()`.
 
 Repeat steps 2 and 3 after each change. A production bundle built with `npm run build` is installed the same way.
 

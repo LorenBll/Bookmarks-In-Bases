@@ -130,11 +130,12 @@ export function getBookmarkValues(app: App, file: TFile, highlighter: BookmarkHi
 	if (!Array.isArray(rootItems)) return [];
 
 	const results: BookmarkValue[] = [];
-	walkBookmarkTreeForValues(rootItems, [], file.path, file, highlighter, results);
-	// Deduplicate by fullPath and sort
+	const nextPosition = { value: 0 };
+	walkBookmarkTreeForValues(rootItems, [], file.path, file, highlighter, results, nextPosition);
+	// Deduplicate by fullPath, preserving Bookmarks-panel order
 	const seen = new Set<string>();
 	const deduped: BookmarkValue[] = [];
-	for (const v of results.sort((a, b) => a.fullPath.localeCompare(b.fullPath))) {
+	for (const v of results) {
 		if (!seen.has(v.fullPath)) {
 			seen.add(v.fullPath);
 			deduped.push(v);
@@ -144,7 +145,8 @@ export function getBookmarkValues(app: App, file: TFile, highlighter: BookmarkHi
 }
 
 /**
- * Recursively walk bookmark groups collecting BookmarkValue.
+ * Recursively walk bookmark groups collecting BookmarkValue in Bookmarks-panel order.
+ * Positions are zero-based and count every bookmark entry (group containers are not counted).
  */
 function walkBookmarkTreeForValues(
 	items: BookmarkNode[],
@@ -153,6 +155,7 @@ function walkBookmarkTreeForValues(
 	file: TFile,
 	highlighter: BookmarkHighlighter,
 	results: BookmarkValue[],
+	nextPosition: { value: number },
 ) {
 	for (const item of items) {
 		if (!item) continue;
@@ -162,11 +165,13 @@ function walkBookmarkTreeForValues(
 			const title = typeof group.title === "string" ? group.title : "";
 			const nextPath = title ? [...groupPath, title] : groupPath;
 			if (Array.isArray(group.items)) {
-				walkBookmarkTreeForValues(group.items, nextPath, filePath, file, highlighter, results);
+				walkBookmarkTreeForValues(group.items, nextPath, filePath, file, highlighter, results, nextPosition);
 			}
 			continue;
 		}
 
+		const position = nextPosition.value;
+		nextPosition.value += 1;
 		const bookmark = item as BookmarkItem;
 		if (bookmark.type === "file" && bookmark.path === filePath) {
 			const rawTitle =
@@ -174,7 +179,7 @@ function walkBookmarkTreeForValues(
 					? bookmark.title
 					: (filePath.split("/").pop() ?? filePath);
 			const { fullPath, folder, finalTitle } = buildBookmarkPath(groupPath, rawTitle);
-			results.push(new BookmarkValue(file, fullPath, folder, finalTitle, highlighter));
+			results.push(new BookmarkValue(file, fullPath, folder, finalTitle, position, highlighter));
 		}
 	}
 }

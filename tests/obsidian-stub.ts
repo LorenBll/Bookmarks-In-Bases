@@ -38,6 +38,11 @@ export class BooleanValue extends Value {
   toString(): string { return String(this.value) }
 }
 
+export class NumberValue extends Value {
+  constructor(public value: number = 0) { super() }
+  toString(): string { return String(this.value) }
+}
+
 export class NullValue extends Value {
   static value = new NullValue()
 }

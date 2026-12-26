@@ -1,7 +1,7 @@
 {
     "name": "bookmarks-in-bases",
     "version": "1.0.4",
-    "description": "Adds Bases formula objects for bookmarks: file.bookmarks, file.hasBookmarks(), bookmark.path() and bookmark.folder().",
+    "description": "Adds Bases formula objects for bookmarks: file.bookmarks, file.hasBookmarks(), bookmark.path(), bookmark.folder() and bookmark.position().",
     "main": "main.js",
     "type": "module",
     "scripts": {

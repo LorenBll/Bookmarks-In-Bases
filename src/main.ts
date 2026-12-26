@@ -10,6 +10,7 @@ import { registerBookmarkFormulas } from "./formulas";
  *     file.hasBookmarks() -> boolean
  *     bookmark.path() -> full escaped path (groups + bookmark, "/" without spaces, "/" inside title escaped as "//")
  *     bookmark.folder() -> immediate parent folder (escaped) or null if none
+ *     bookmark.position() -> zero-based position in the Bookmarks list
  *
  * Each bookmark item renders as a clickable link that highlights the
  * corresponding bookmark in the Bookmarks view as if hovered/selected.

@@ -13,6 +13,7 @@ export class BookmarkValue extends Value {
 		private _fullPath: string,
 		private _folder: string | null,
 		private _finalTitle: string,
+		private _position: number,
 		private _plugin: BookmarkHighlighter,
 	) {
 		super();
@@ -20,6 +21,10 @@ export class BookmarkValue extends Value {
 
 	get fullPath(): string {
 		return this._fullPath;
+	}
+
+	get position(): number {
+		return this._position;
 	}
 
 	get folder(): string | null {

@@ -1,4 +1,4 @@
-import { App, BooleanValue, FileValue, ListValue, NullValue, StringValue } from "obsidian";
+import { App, BooleanValue, FileValue, ListValue, NullValue, NumberValue, StringValue } from "obsidian";
 import { BookmarkValue } from "./bookmark-value";
 import { getBookmarkValues, getFileFromFormulaContext, getFileFromValue } from "./bookmarks";
 import { BookmarkViewHighlighter } from "./highlight";
@@ -8,7 +8,7 @@ import type { BasesInstanceFunc, BasesRegistry } from "./types";
  * Register Bases formula functions.
  *
  * Primary: file.bookmarks -> List<BookmarkValue> (instance func on FileValue)
- * Bookmark ops: bookmark.path() / bookmark.fullPath() and bookmark.folder() / bookmark.parent()
+ * Bookmark ops: bookmark.path() / bookmark.fullPath(), bookmark.folder() / bookmark.parent(), bookmark.position()
  */
 export function registerBookmarkFormulas(plugin: unknown, app: App): void {
 	const registry = plugin as BasesRegistry;
@@ -45,6 +45,21 @@ export function registerBookmarkFormulas(plugin: unknown, app: App): void {
 				const file = getFileFromValue(app, self) ?? getFileFromFormulaContext(app, ctx);
 				if (!file) return new BooleanValue(false);
 				return new BooleanValue(getBookmarkValues(app, file, highlighter).length > 0);
+			},
+		});
+	} catch {
+		// ignore
+	}
+
+	// --- bookmark.position() -> zero-based position in the Bookmarks list ---
+	try {
+		register(BookmarkValue, {
+			name: "position",
+			docString: () => "Returns the zero-based position of the bookmark in the Bookmarks list.",
+			params: [{ name: "self", type: [BookmarkValue], optional: false }],
+			applyWithContext: (_ctx: unknown, self: unknown) => {
+				if (self instanceof BookmarkValue) return new NumberValue(self.position);
+				return NullValue.value;
 			},
 		});
 	} catch {
